@@ -1,32 +1,35 @@
-"""Self-incriminating bug-report subject line.
+"""Self-incriminating bug line entry.
 
-Writes one line to /output/entry.txt: a bug report whose reporter
-confesses, step by step, to causing the very thing complained about.
-Deterministic, standard library only, no network.
+Writes one subject line to /output/entry.txt. The reporter complains
+that a dating app matched him with his own wife, while every step he
+confesses to -- narrowing the radius to a single mile, swiping right,
+and checking back every hour -- makes the match entirely his doing.
 """
+
 import os
 
 LINE = (
-    "BUG: Email sent my resignation to my boss after I wrote it, "
-    "addressed it, and pressed Send to test the Send button"
+    "BUG: Dating app matched me with my wife after I set my radius "
+    "to 1 mile, swiped right, and checked hourly to see if she'd "
+    "swipe back"
 )
 
 
-def main():
-    text = LINE + "\n"
-    # Gate: UTF-8 text of 1 to 200 characters, one subject line.
-    assert 1 <= len(text) <= 200, len(text)
-    assert "\n" not in LINE and LINE.strip() == LINE
-    # The confession escalates and the turn lands on the last words.
-    assert LINE.startswith("BUG: ")
-    for token in ("resignation", "my boss", "wrote it", "addressed it"):
-        assert token in LINE, token
-    assert LINE.endswith("pressed Send to test the Send button")
-    out = os.environ.get("ENTRY_OUT", "/output/entry.txt")
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(text)
-    print(f"wrote {out} {len(text)} chars")
+def check(line: str) -> None:
+    # Gate guard: one UTF-8 subject line of 1-200 characters, with the
+    # self-incriminating steps intact and the turn on the last word.
+    assert 1 <= len(line) <= 200, len(line)
+    assert "\n" not in line and line.strip() == line
+    for token in ("BUG:", "my wife", "1 mile", "swiped right", "hourly"):
+        assert token in line, token
+    assert line.endswith("swipe back"), line
+
+
+def main() -> None:
+    check(LINE)
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as fh:
+        fh.write(LINE + "\n")
 
 
 if __name__ == "__main__":
